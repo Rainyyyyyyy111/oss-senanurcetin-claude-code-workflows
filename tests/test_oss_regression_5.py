@@ -34,7 +34,11 @@ def test_frontmatter_uses_one_matching_pair_of_quotes():
                 with redirect_stdout(output):
                     runpy.run_path(str(checker), run_name="__main__")
             except SystemExit as status:
-                actual[case] = (status.code, output.getvalue().replace(f"{skill.resolve()}: ", ""))
+                message = output.getvalue()
+                absolute_prefix = f"{skill.resolve()}: "
+                relative_prefix = f"{skill.relative_to(root).as_posix()}: "
+                message = message.removeprefix(absolute_prefix).removeprefix(relative_prefix)
+                actual[case] = (status.code, message)
 
     empty_description = (1, "description is empty\n1 problem(s)\n")
     invalid_name = (1, f"name must equal folder name '{name}'\n1 problem(s)\n")
